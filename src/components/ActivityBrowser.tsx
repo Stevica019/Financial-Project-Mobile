@@ -65,7 +65,8 @@ export function ActivityBrowser({ scope, header, exportLabel }: {
   const items = query.data?.pages.flatMap((page) => page.data) ?? [];
   const total = query.data?.pages[0]?.meta.total ?? 0;
   const filterCount = activeFilterCount(filters);
-  const accountId = scope.kind === 'history' ? scope.accountId : undefined;
+  // Show transfers as incoming or outgoing for the account being viewed or filtered on.
+  const accountId = scope.kind === 'history' ? scope.accountId : (filters.account_id ?? undefined);
 
   const applySearch = (text: string) => setFilters((current) => ({ ...current, search: text }));
 
@@ -94,7 +95,7 @@ export function ActivityBrowser({ scope, header, exportLabel }: {
     <View style={styles.header}>
       {header}
       <Searchbar
-        placeholder={scope.kind === 'transfers' ? 'Search descriptions' : 'Search descriptions and notes'}
+        placeholder="Search descriptions and notes"
         value={searchText}
         onChangeText={setSearchText}
         onSubmitEditing={() => applySearch(searchText)}
@@ -155,8 +156,12 @@ export function ActivityBrowser({ scope, header, exportLabel }: {
     empty = (
       <EmptyState
         icon="receipt-text-outline"
-        title={scope.kind === 'transfers' ? 'No transfers yet' : 'No activity yet'}
-        message={scope.kind === 'transfers' ? 'Move money between your accounts with the + button.' : 'Record income or an expense with the + button.'}
+        title="No activity yet"
+        message={
+          scope.kind === 'history'
+            ? 'Income, expenses and transfers for this account will appear here.'
+            : 'Add income, an expense or a transfer with the + button.'
+        }
       />
     );
   }
@@ -233,10 +238,12 @@ function FilterSheet({ scope, filters, today, onDismiss, onApply, onReset }: {
   const set = <K extends keyof ActivityFilters>(key: K, value: ActivityFilters[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
 
-  const typeOptions: { value: string; label: string }[] =
-    scope.kind === 'history'
-      ? [{ value: 'all', label: 'All' }, { value: 'income', label: 'Income' }, { value: 'expense', label: 'Expense' }, { value: 'transfer', label: 'Transfer' }]
-      : [{ value: 'all', label: 'All' }, { value: 'income', label: 'Income' }, { value: 'expense', label: 'Expense' }];
+  const typeOptions = [
+    { value: 'all', label: 'All' },
+    { value: 'income', label: 'Income' },
+    { value: 'expense', label: 'Expense' },
+    { value: 'transfer', label: 'Transfer' },
+  ];
 
   const categoryOptions = (categories.data ?? [])
     .filter((category) => !draft.type || draft.type === 'transfer' || category.type === draft.type)
@@ -266,17 +273,13 @@ function FilterSheet({ scope, filters, today, onDismiss, onApply, onReset }: {
           <Text variant="titleLarge" accessibilityRole="header">
             Filter & sort
           </Text>
-          {scope.kind !== 'transfers' ? (
-            <>
-              <Text variant="labelLarge">Type</Text>
-              <SegmentedButtons
-                value={draft.type ?? 'all'}
-                onValueChange={(value) => set('type', value === 'all' ? null : (value as ActivityType))}
-                buttons={typeOptions}
-              />
-            </>
-          ) : null}
-          {scope.kind !== 'history' ? (
+          <Text variant="labelLarge">Type</Text>
+          <SegmentedButtons
+            value={draft.type ?? 'all'}
+            onValueChange={(value) => set('type', value === 'all' ? null : (value as ActivityType))}
+            buttons={typeOptions}
+          />
+          {scope.kind === 'all' ? (
             <SelectField
               label="Account"
               value={draft.account_id}
@@ -287,10 +290,10 @@ function FilterSheet({ scope, filters, today, onDismiss, onApply, onReset }: {
               }))}
               onChange={(value) => set('account_id', value)}
               clearLabel="All accounts"
-              helper={scope.kind === 'transfers' ? 'Matches transfers from or to this account.' : undefined}
+              helper="Includes transfers from or to this account."
             />
           ) : null}
-          {scope.kind !== 'transfers' && draft.type !== 'transfer' ? (
+          {draft.type !== 'transfer' ? (
             <SelectField
               label="Category"
               value={draft.category_id}
@@ -298,6 +301,7 @@ function FilterSheet({ scope, filters, today, onDismiss, onApply, onReset }: {
               onChange={(value) => set('category_id', value)}
               clearLabel="All categories"
               searchable={categoryOptions.length > 10}
+              helper={draft.type === null && draft.category_id !== null ? 'Transfers have no category, so they are left out.' : undefined}
             />
           ) : null}
           <View style={styles.pair}>

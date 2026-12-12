@@ -6,7 +6,7 @@ Tick each item when it works on a phone.
 
 ## Before you start
 
-- **Token login.** The web app signs in with Sanctum session cookies, which don't suit a native app. Add login/register endpoints that return a Sanctum token, and a logout that deletes it. All other `/api` routes already accept `Authorization: Bearer <token>`. *Done 2026-12-12 in the backend (`/api/mobile/*`, tested); not committed there yet.*
+- **Token login.** The web app signs in with Sanctum session cookies, which don't suit a native app. Add login/register endpoints that return a Sanctum token, and a logout that deletes it. All other `/api` routes already accept `Authorization: Bearer <token>`. *Done 2026-12-12 in the backend (`/api/mobile/*`, tested) on branch `mobile-api-and-deploy`, not merged yet. The Activity tab lists everything from `GET /api/activity`; choose Type = Transfer for transfers only.*
 - **Money.** The API sends and receives amounts as decimal strings such as `"12.50"` (dot separator, at most 2 decimals, up to 12 whole digits). Keep them as strings and never do money arithmetic with floating-point numbers. Floating point is only for chart sizes and percentages.
 - **Dates.** Dates are `YYYY-MM-DD` and months are `YYYY-MM`. "Today" and month boundaries follow the timezone in the user's Settings, not the phone's.
 

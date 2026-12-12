@@ -22,7 +22,7 @@ Native apps can't use the web app's Sanctum session cookies. The app signs in wi
 | `POST /api/mobile/login` | `email`, `password`, `device_name` | `200 { "token": "…", "user": { … } }` |
 | `POST /api/mobile/logout` | (Bearer token) | `204`, deletes the current token |
 
-These endpoints are in the web project's backend (`MobileAuthController`, tested in `MobileAuthenticationTest`). They are not committed there yet. Use a backend that includes them, either locally or deployed.
+These endpoints are in the web project's backend (`MobileAuthController`, tested in `MobileAuthenticationTest`), on the branch `mobile-api-and-deploy`, which is not merged yet. The Activity tab also needs `GET /api/activity`, which lists income, expenses and transfers together and is already on that branch. Use a backend from that branch, either locally or deployed.
 
 ## Run it
 

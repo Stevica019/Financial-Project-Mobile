@@ -120,12 +120,10 @@ export function useTransfer(id: number | null) {
   });
 }
 
-/* ---------- Activity browsing (transactions, transfers, account history) ---------- */
+/* ---------- Activity browsing (all activity, account history) ---------- */
 
-export type ActivityScope =
-  | { kind: 'transactions' }
-  | { kind: 'transfers' }
-  | { kind: 'history'; accountId: number };
+/** Income, expenses and transfers together: across all accounts, or one account's history. */
+export type ActivityScope = { kind: 'all' } | { kind: 'history'; accountId: number };
 
 export type SortField = 'date' | 'amount' | 'description';
 
@@ -173,15 +171,15 @@ export function filtersToQuery(filters: ActivityFilters): Query {
 }
 
 export function activityPath(scope: ActivityScope) {
-  if (scope.kind === 'history') return `/accounts/${scope.accountId}/history`;
-  return `/${scope.kind}`;
+  return scope.kind === 'history' ? `/accounts/${scope.accountId}/history` : '/activity';
 }
 
 /** Query for the CSV export of the same scope and filters, across all pages. */
 export function exportQuery(scope: ActivityScope, filters: ActivityFilters): Query {
   return {
     ...filtersToQuery(filters),
-    scope: scope.kind,
+    // The server's combined list; an account history is limited to that account.
+    scope: 'history',
     history_account_id: scope.kind === 'history' ? scope.accountId : undefined,
   };
 }

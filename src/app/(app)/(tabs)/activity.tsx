@@ -1,39 +1,32 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { FAB, SegmentedButtons } from 'react-native-paper';
+import { FAB } from 'react-native-paper';
 
 import { ActivityBrowser } from '@/components/ActivityBrowser';
 import { useAppTheme } from '@/lib/theme';
 
-type Tab = 'transactions' | 'transfers';
-
+/** Income, expenses and transfers across all accounts, in one list. */
 export default function ActivityScreen() {
   const theme = useAppTheme();
-  const [tab, setTab] = useState<Tab>('transactions');
+  const [addOpen, setAddOpen] = useState(false);
 
   return (
     <View style={[styles.fill, { backgroundColor: theme.colors.background }]}>
-      <SegmentedButtons
-        style={styles.tabs}
-        value={tab}
-        onValueChange={(value) => setTab(value as Tab)}
-        buttons={[
-          { value: 'transactions', label: 'Income & expenses', icon: 'swap-vertical' },
-          { value: 'transfers', label: 'Transfers', icon: 'swap-horizontal' },
+      <ActivityBrowser scope={{ kind: 'all' }} exportLabel="activity" />
+      <FAB.Group
+        open={addOpen}
+        visible
+        icon={addOpen ? 'close' : 'plus'}
+        label={addOpen ? undefined : 'Add'}
+        accessibilityLabel={addOpen ? 'Close' : 'Add income, an expense or a transfer'}
+        actions={[
+          { icon: 'cash-plus', label: 'Income or expense', onPress: () => router.push('/transaction-form') },
+          { icon: 'swap-horizontal', label: 'Transfer', onPress: () => router.push('/transfer-form') },
         ]}
-      />
-      {/* Separate instances keep each list's own filters. */}
-      {tab === 'transactions' ? (
-        <ActivityBrowser key="transactions" scope={{ kind: 'transactions' }} exportLabel="transactions" />
-      ) : (
-        <ActivityBrowser key="transfers" scope={{ kind: 'transfers' }} exportLabel="transfers" />
-      )}
-      <FAB
-        icon="plus"
-        label={tab === 'transactions' ? 'Add entry' : 'Add transfer'}
-        style={styles.fab}
-        onPress={() => router.push(tab === 'transactions' ? '/transaction-form' : '/transfer-form')}
+        onStateChange={({ open }) => setAddOpen(open)}
+        // The tab bar already keeps clear of the bottom safe area.
+        style={styles.group}
       />
     </View>
   );
@@ -41,6 +34,5 @@ export default function ActivityScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  tabs: { marginHorizontal: 16, marginTop: 12 },
-  fab: { position: 'absolute', right: 16, bottom: 16 },
+  group: { paddingBottom: 0 },
 });
